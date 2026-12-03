@@ -1,0 +1,12 @@
+---
+- name: Read installed packages
+  ansible.builtin.package_facts:
+    manager: apt
+
+- name: Remove packages
+  vars:
+    apt_delete_present: "{{ apt_remove_packages | intersect(ansible_facts.packages.keys() | list) }}"
+  ansible.builtin.apt:
+    name: "{{ apt_delete_present }}"
+    state: absent
+  when: apt_delete_present | length > 0
